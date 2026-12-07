@@ -154,7 +154,7 @@ Deeper hierarchy: use `**bold labels**` inside the body. Don't create h5 / h6.
 
 > **Exception for skill documents**: This skill's own files (`SKILL.md`, `README.md`, `ref/*.md`) use numbered headers (`## 1. Title`) because they're primarily consumed on GitHub where numbered section scanability outweighs Obsidian-outline concerns. The convention applies to *vault notes you write*, not to convention documents that ship to external consumers.
 >
-> `examples/*.md` are *GitHub markdown documents that embed simulated vault notes inside fenced code blocks*. The outer GitHub document layer uses `# example-xxx.md` (h1) for file titling — fine because it's not a vault note. The embedded simulated vault note (inside the fence) follows the full convention set: h2 start, no numbered headers, etc. When running `scripts/audit-vault.sh` on this repo, expect 1 h1 hit per example file — that's the outer title, not a violation. When auditing your actual vault, this distinction does not apply because vault notes have no such embedding.
+> `examples/*.md` are *GitHub markdown documents that embed simulated vault notes inside fenced code blocks*. The outer GitHub document layer uses `# example-xxx.md` (h1) for file titling — fine because it's not a vault note. The embedded simulated vault note (inside the fence) follows the full convention set: h2 start, no numbered headers, etc. `scripts/audit-vault.sh` skips that outer title: an h1 on line 1 that reads exactly `# <the file's own name>`. Any other h1, including `# Some Title` on line 1, is still reported, and the audit also skips fenced code, so `scripts/audit-vault.sh examples` exits 0. When auditing your actual vault, this distinction does not apply because vault notes have no such embedding.
 
 ---
 

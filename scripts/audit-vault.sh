@@ -10,6 +10,11 @@
 #   ./scripts/audit-vault.sh -q /path/to/vault        # quiet (summary only)
 #   ./scripts/audit-vault.sh --cjk-only /path/to/vault   # skip Stage 1 generic, run CJK checks only
 #
+# Skipped by design:
+#   - fenced code blocks and inline code (emphasis does not render there)
+#   - line 1 when it is exactly `# <the file's own name>`, the outer title of a
+#     document that embeds example notes (this repo's examples/, SKILL.md §3)
+#
 # Output:
 #   - For each file with breakage, prints: <file>:<line>: <matched content>
 #   - Final summary: total files scanned, total hits per category
@@ -123,9 +128,14 @@ audit_file() {
     fi
 
     # Stage 1 (3) — h1 in body (excluding code blocks)
+    # Line 1 reading exactly `# <this file's name>` is skipped: that is the
+    # outer GitHub title of a document that embeds simulated vault notes, as in
+    # this repo's examples/ (SKILL.md §3, "Exception for skill documents").
+    # Any other h1, including `# Some Title` on line 1, is still a hit.
     local h3
-    h3=$(awk -v file="$f" '
+    h3=$(awk -v file="$f" -v base="$(basename "$f")" '
       /^```/ { in_code = !in_code; next }
+      NR == 1 && $0 == "# " base { next }
       !in_code && /^# / { print file ":" NR ": " $0 }
     ' "$f" 2>/dev/null || true)
     if [ -n "$h3" ]; then
