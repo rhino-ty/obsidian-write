@@ -17,7 +17,11 @@
 # Exit code:
 #   0 if zero hits, non-zero if any hits found (CI-friendly)
 #
-# Requires: bash 4+, GNU grep with -P (Perl regex), awk, find
+# Requires: bash 3.2+ (macOS stock bash works), perl 5.8+, awk, grep, find
+#
+# The regex checks run through perl, not `grep -P`. BSD grep (macOS) has no -P,
+# and with the error silenced every regex check came back empty, so a macOS
+# audit passed notes it should have flagged.
 
 set -u
 
@@ -76,6 +80,14 @@ print_hit() {
   hit_files+=("$file")
 }
 
+# ---- Perl-regex line match (portable replacement for `grep -nP`) ----
+# perl_grep_n PATTERN FILE -> prints "<line>:<content>" for each matching line.
+# -CSDA decodes the file, stdout and @ARGV (the pattern) as UTF-8, so \p{Hangul}
+# and literal CJK characters match whole characters on every platform.
+perl_grep_n() {
+  perl -CSDA -ne 'BEGIN { $re = shift @ARGV } print "$.:$_" if /$re/' "$1" "$2"
+}
+
 # ---- audit one file ----
 audit_file() {
   local f="$1"
@@ -86,7 +98,7 @@ audit_file() {
   if [ "$CJK_ONLY" -eq 0 ]; then
     # Stage 1 (1) — closing-side break
     local h1
-    h1=$(grep -nP '[\)\]"'\''\.,:;!?\$…—–]\*\*[가-힣A-Za-z0-9]' "$f" 2>/dev/null || true)
+    h1=$(perl_grep_n '[\)\]"'\''\.,:;!?\$…—–]\*\*[가-힣A-Za-z0-9]' "$f" || true)
     if [ -n "$h1" ]; then
       total_hits_stage1_close=$((total_hits_stage1_close + $(echo "$h1" | wc -l)))
       print_hit "Stage1 closing-side break" "$f" "$h1"
@@ -94,7 +106,7 @@ audit_file() {
 
     # Stage 1 (2) — opening-side break
     local h2
-    h2=$(grep -nP '[가-힣A-Za-z0-9]\*\*["\(\[\$「『]' "$f" 2>/dev/null || true)
+    h2=$(perl_grep_n '[가-힣A-Za-z0-9]\*\*["\(\[\$「『]' "$f" || true)
     if [ -n "$h2" ]; then
       total_hits_stage1_open=$((total_hits_stage1_open + $(echo "$h2" | wc -l)))
       print_hit "Stage1 opening-side break" "$f" "$h2"
@@ -123,7 +135,7 @@ audit_file() {
   # CJK extra checks (ref/cjk-language-extra-checks.md)
   # Check A — CJK closing-side break (extended)
   local cjk_a
-  cjk_a=$(grep -nP '[\)\]"'\''\.,:;!?\$…—–。、」』]\*\*[\p{Hangul}\p{Hiragana}\p{Katakana}\p{Han}]' "$f" 2>/dev/null || true)
+  cjk_a=$(perl_grep_n '[\)\]"'\''\.,:;!?\$…—–。、」』]\*\*[\p{Hangul}\p{Hiragana}\p{Katakana}\p{Han}]' "$f" || true)
   if [ -n "$cjk_a" ]; then
     total_hits_cjk_close=$((total_hits_cjk_close + $(echo "$cjk_a" | wc -l)))
     print_hit "CJK closing-side break" "$f" "$cjk_a"
@@ -131,7 +143,7 @@ audit_file() {
 
   # Check B — CJK opening-side break
   local cjk_b
-  cjk_b=$(grep -nP '[\p{Hangul}\p{Hiragana}\p{Katakana}\p{Han}]\*\*["\(\[\$「『]' "$f" 2>/dev/null || true)
+  cjk_b=$(perl_grep_n '[\p{Hangul}\p{Hiragana}\p{Katakana}\p{Han}]\*\*["\(\[\$「『]' "$f" || true)
   if [ -n "$cjk_b" ]; then
     total_hits_cjk_open=$((total_hits_cjk_open + $(echo "$cjk_b" | wc -l)))
     print_hit "CJK opening-side break" "$f" "$cjk_b"
@@ -139,7 +151,7 @@ audit_file() {
 
   # Check D — Korean academic gloss + particle (highest signal)
   local cjk_d
-  cjk_d=$(grep -nP '\)\*\*(이|가|은|는|을|를|의|와|과|에|으로|에서|이다|이며|이고|하고|입니다)' "$f" 2>/dev/null || true)
+  cjk_d=$(perl_grep_n '\)\*\*(이|가|은|는|을|를|의|와|과|에|으로|에서|이다|이며|이고|하고|입니다)' "$f" || true)
   if [ -n "$cjk_d" ]; then
     total_hits_cjk_korean_particle=$((total_hits_cjk_korean_particle + $(echo "$cjk_d" | wc -l)))
     print_hit "Korean academic gloss + particle" "$f" "$cjk_d"
