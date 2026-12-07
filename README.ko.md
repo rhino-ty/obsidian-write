@@ -114,12 +114,14 @@ obsidian-write/
 ## 설치
 
 ```bash
-npx skills add rhino-ty/obsidian-write
+npx skills add rhino-ty/obsidian-write -g   # all projects (~/.claude/skills)
+npx skills add rhino-ty/obsidian-write      # this project only (.claude/skills)
 ```
 
-[vercel-labs/skills](https://github.com/vercel-labs/skills) CLI가 GitHub 레포에서 직접 SKILL.md를 가져와 Claude Code, Cursor, Codex 등 지원 에이전트에 설치. 옵션:
+> **위임은 프로젝트 설치가 있어야 동작한다.** 다른 작성 스킬은 vault 시그널 `.claude/skills/obsidian-write/SKILL.md` 로 이 스킬을 감지하는데, 이 파일은 vault 루트에서 두 번째 명령을 실행해야 생긴다. `-g` 만 설치하면 이 스킬이 트리거될 때 컨벤션은 적용되지만, 호스트 스킬은 이쪽에 위임하지 않고 자기 내장 규칙을 쓴다.
 
-- `-g` / `--global` — 사용자 단위로 전역 설치 (모든 프로젝트에서 사용)
+[vercel-labs/skills](https://github.com/vercel-labs/skills) CLI가 GitHub 레포에서 직접 SKILL.md를 가져와 Claude Code, Cursor, Codex 등 지원 에이전트에 설치. 그 밖의 옵션:
+
 - `-a <agent>` — 특정 에이전트에만 설치 (예: `claude-code`)
 - `--all` — 자동 확인 + 모든 에이전트에 설치
 
