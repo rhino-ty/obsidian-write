@@ -14,6 +14,9 @@ description: >
   オブシディアン, 強調が壊れる, 笔记写作, 强调失效. Not for plain markdown outside a
   vault, Logseq / Notion / Bear, dataviewjs widgets, review-note authoring
   itself, or blog conversion. Full trigger list: "When to use" in the body.
+metadata:
+  author: rhino-ty
+  version: "0.3.0"
 ---
 
 # obsidian-write — Obsidian Vault Writing Convention SSoT
