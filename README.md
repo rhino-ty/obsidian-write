@@ -57,9 +57,9 @@ This skill:
 
 - **Convention SSoT** — Heading depth · horizontal rule · indentation · emphasis · sticker · tags · PARA, all in one file
 - **Tiered adoption** — Core / Recommended / Optional; take what fits, ignore what doesn't
-- **CJK emphasis-breakage guard** — Master rule + 6 patterns + safe rewrites + grep 4-pack
+- **CJK emphasis-breakage guard** — Master rule + 6 patterns + safe rewrites, checked by the CommonMark flanking rule itself
 - **Delegation interface** — Vault signal lets other writing skills auto-defer (no manual coordination needed)
-- **Post-write self-check** — Stage 1 narrow grep (high confidence) + Stage 2 wide flanking grep (advisory) + Stage 3 hr placement
+- **Post-write self-check** — `scripts/audit-vault.sh` on the note: emphasis breakage, h1, numbered headings, stray `---`
 - **Worked examples** — Four medium-typical Obsidian notes (academic, essay, guide, technical reference) you can clone
 - **Reference material** — Deep-dive on CommonMark flanking + per-parser behavior + CJK-specific procedure
 
@@ -146,7 +146,7 @@ Apply Optional per user policy (PARA path, 5-axis tags, ADR-style writing)
   ↓
 Write/Edit the file
   ↓
-Post-write self-check (Stage 1 mandatory; Stage 2/3 advisory)
+Post-write self-check (`scripts/audit-vault.sh`)
   ↓
 Pass → report done.  Hits → fix per §6 patterns, re-run, then report.
 ```

@@ -106,7 +106,10 @@ obsidian-write/
 │   ├── example-daily-note.md             # 데일리 노트 / 저널
 │   └── example-fix-before-after.md       # 깨진 노트 → grep → 수정 전과정 데모
 └── scripts/
-    └── audit-vault.sh                    # vault 전체 일괄 audit 셸 스크립트
+    ├── audit-vault.sh                    # self-check: 노트 하나 또는 vault 전체
+    ├── emphasis-check.pl                 # CommonMark flanking 규칙으로 강조 깨짐 판정
+    ├── em-dash-audit.sh                  # 한국어 문장부호 정책(선택)
+    └── highlight-budget.sh               # 하이라이트 개수 예산(선택)
 ```
 
 각 example은 끝에 `## Minimal template to start from` 절을 포함해서 *완성 데모*와 *시작 스켈레톤* 둘 다 한 파일에 들어있음.
@@ -146,7 +149,7 @@ Optional 적용 (PARA 경로, 5축 태그, ADR 스타일 — 운영 정책에 �
   ↓
 파일 저장·편집
   ↓
-저장 후 self-check (Stage 1 필수, Stage 2/3 보조)
+저장 후 self-check (`scripts/audit-vault.sh`)
   ↓
 통과 → 완료 보고.  잡힘 → §6 패턴으로 수정, 재검증, 보고.
 ```
@@ -154,14 +157,14 @@ Optional 적용 (PARA 경로, 5축 태그, ADR 스타일 — 운영 정책에 �
 ## vault 전체 audit
 
 ```bash
+# 노트 하나 (작성 직후 self-check)
+./scripts/audit-vault.sh "노트.md"
+
 # 전체 vault에서 깨짐 일괄 찾기
 ./scripts/audit-vault.sh /path/to/your/vault
 
-# CJK 검사만 (한국어 vault용 빠른 모드)
-./scripts/audit-vault.sh --cjk-only /path/to/your/vault
-
-# 매 파일 진행 표시
-./scripts/audit-vault.sh -v /path/to/your/vault
+# 두 단계 강조 정책을 켠 vault: 한국어 이탤릭도 검사
+./scripts/audit-vault.sh --korean-italic /path/to/your/vault
 
 # 요약만 (CI에서 사용)
 ./scripts/audit-vault.sh -q /path/to/your/vault
