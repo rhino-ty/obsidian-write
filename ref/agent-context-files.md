@@ -1,6 +1,6 @@
 # Agent Context Files (CLAUDE.md / AGENTS.md / etc.)
 
-> Reference for writing and maintaining the markdown files that AI coding agents read to understand a project — `CLAUDE.md`, `AGENTS.md`, `.cursorrules`, `.codex.md`, etc. For Obsidian vault owners, these live at the vault root and describe the vault's context to any agent navigating it. Referenced from `SKILL.md` §12.
+> Reference for writing and maintaining the markdown files that AI coding agents read to understand a project — `CLAUDE.md`, `AGENTS.md`, `.cursorrules`, etc. For Obsidian vault owners, these live at the vault root and describe the vault's context to any agent navigating it. Referenced from `SKILL.md` §12.
 
 ## What this file covers
 
@@ -36,13 +36,14 @@ The primary context file for **Claude Code** (Anthropic's CLI). Read at every se
 - Filename: exactly `CLAUDE.md`
 - Format: standard markdown
 - Convention: free-form. Anthropic's docs recommend "instructions, context, and preferences"
-- Scope inheritance: a `CLAUDE.md` in a subfolder is merged with (not replaces) the root one
+- Scope: the root `CLAUDE.md` loads at session start; a `CLAUDE.md` in a subfolder loads when Claude works with files there, adding to the root one
+- Imports: a line `@AGENTS.md` pulls another file in, which is how one AGENTS.md can serve Claude Code too
 
-If you only write one agent context file, write this one. Other agents read it too in many cases (more on cross-compatibility below).
+Claude Code reads `CLAUDE.md`, not `AGENTS.md` (code.claude.com/docs/en/memory). Other agents mostly do not read `CLAUDE.md`.
 
 ### AGENTS.md (emerging cross-agent standard)
 
-Pushed by the **Agents.md** initiative (<https://agents.md>) as a *cross-agent* convention — a single file readable by Claude Code, Codex, Cursor, Continue, and others. Adoption is uneven as of 2026 but growing.
+Pushed by the **Agents.md** initiative (<https://agents.md>) as a *cross-agent* convention. Codex and Cursor read it directly. Claude Code reaches it only through an `@AGENTS.md` import in `CLAUDE.md`.
 
 - Filename: exactly `AGENTS.md`
 - Format: standard markdown
@@ -65,15 +66,9 @@ Cursor-specific rules file. Plain text (no formal markdown structure assumed). L
 
 Cursor newer versions also read CLAUDE.md and AGENTS.md as fallback. If you don't use Cursor, skip this file.
 
-### .codex.md (Codex CLI)
+### Codex CLI
 
-OpenAI Codex CLI's context file. Similar role to CLAUDE.md.
-
-- Filename: exactly `.codex.md`
-- Format: standard markdown
-- Convention: like CLAUDE.md — instructions, context, preferences
-
-Codex CLI also typically falls back to AGENTS.md.
+OpenAI Codex CLI reads `AGENTS.md` (plus `AGENTS.override.md`, and any fallback names set in its config), merged from the repo root down to the working directory (developers.openai.com/codex/guides/agents-md). It has no file of its own: there is no `.codex.md`.
 
 ### .windsurfrules (Windsurf)
 
@@ -215,21 +210,21 @@ Agent context files are markdown but they aren't *vault notes* in the same sense
 
 You have three options:
 
-### Option A — Single file (CLAUDE.md), let other agents fall back
+### Option A — Single file (CLAUDE.md)
 
-Most pragmatic for most vaults. Write a thorough CLAUDE.md. Modern Cursor and Codex both fall back to reading it. Skip the rest.
+Most pragmatic when Claude Code is the only agent that walks into the vault. Write a thorough CLAUDE.md and skip the rest. Codex will not read it.
 
-Verdict: **default choice**. Saves maintenance overhead.
+Verdict: **default for Claude-only vaults**. Saves maintenance overhead.
 
 ### Option B — AGENTS.md as primary, agent-specific files as override
 
-Use AGENTS.md as the canonical "any agent" context. Add CLAUDE.md only when there's Claude Code-specific content (e.g., specific commands, specific MCP setup). Symlink `.codex.md → AGENTS.md` or skip it.
+Use AGENTS.md as the canonical "any agent" context. Add a CLAUDE.md whose first line is `@AGENTS.md`, followed by anything Claude Code-specific (commands, MCP setup).
 
 Verdict: best if you use multiple agents regularly and want a single source of truth.
 
 ### Option C — Per-agent file, no cross-fallback
 
-Maintain CLAUDE.md, AGENTS.md, .cursorrules, .codex.md all separately. Each tuned to that specific agent's strengths.
+Maintain CLAUDE.md, AGENTS.md and .cursorrules all separately. Each tuned to that specific agent's strengths.
 
 Verdict: high maintenance, only worthwhile if the agents differ enough that one-size doesn't fit.
 
@@ -239,8 +234,7 @@ If you want one source of truth but multiple filenames (so each agent finds *som
 
 ```bash
 # Vault root
-ln -s AGENTS.md CLAUDE.md
-ln -s AGENTS.md .codex.md
+ln -s AGENTS.md CLAUDE.md     # or a CLAUDE.md holding just `@AGENTS.md` (no symlink needed, works on Windows)
 # .cursorrules is plain text — different format, can't symlink directly
 ```
 

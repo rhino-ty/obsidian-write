@@ -90,8 +90,10 @@ obsidian-write/
 │   ├── delegation-for-skill-authors.md   # 다른 옵시디언 작성 스킬 개발자용 — 감지 시그널,
 │   │                                       위임 가능/불가능 영역, 표준 위임 흐름, 흔한 실수,
 │   │                                       버전 안정성 (SKILL.md §9 분리 ref)
+│   ├── optional-policies.md              # §6 선택 정책: 두 단계 강조, 하이라이트 예산,
+│   │                                       한국어 문장부호(엠대쉬 금지)
 │   └── agent-context-files.md            # CLAUDE.md / AGENTS.md / .cursorrules /
-│                                           .codex.md / .windsurfrules 작성 — agent context
+│                                           .windsurfrules 작성 — agent context
 │                                           포맷 카탈로그, 옵시디언 vault용 8섹션 템플릿,
 │                                           어떤 §1~§10 컨벤션 적용되는지, 단일/다중 파일
 │                                           전략 + symlink 방법 (SKILL.md §12 분리 ref)

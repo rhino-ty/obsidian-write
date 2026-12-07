@@ -91,8 +91,10 @@ obsidian-write/
 │   │                                       detection signal, delegatable / non-delegatable
 │   │                                       contract, standard delegation flow, common mistakes,
 │   │                                       versioning stability (SKILL.md §9 separate reference)
+│   ├── optional-policies.md              # §6 Optional: two-tier emphasis, highlight budget,
+│   │                                       Korean punctuation (em dash ban)
 │   └── agent-context-files.md            # Writing CLAUDE.md / AGENTS.md / .cursorrules /
-│                                           .codex.md / .windsurfrules for Obsidian vaults —
+│                                           .windsurfrules for Obsidian vaults —
 │                                           agent context format catalog, 8-section vault-flavored
 │                                           template, which §1-§10 conventions apply,
 │                                           single-vs-many-file trade-offs + symlink strategy
