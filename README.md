@@ -201,9 +201,11 @@ Obsidian itself is minimal — most of this skill's value materializes once you'
 
 This skill is mostly *rule application + grep*, so it's tolerant of lighter models. But it includes judgment calls (when does a Stage 2 hit count as a real break? which axis does a tag fall under?) that benefit from stronger reasoning when the note is complex.
 
-- ✅ Strong: Claude Opus / Sonnet 4.6+ · Gemini 2.5 Pro · GPT-o3 — for complex notes, ambiguous tag axis decisions, CJK + Latin mixed segments
-- ✅ Acceptable: Claude Haiku 4.5+ · GPT-4o-mini — for simple notes and pure mechanical self-check
+- ✅ Strong: the most capable model you have, e.g. Claude Opus — for complex notes, ambiguous tag axis decisions, CJK + Latin mixed segments
+- ✅ Acceptable: a small, fast model, e.g. Claude Haiku — for simple notes and pure mechanical self-check
 - ❌ Avoid: heavily quantized local models that mis-handle Unicode regex
+
+Last verified: 2026-12
 
 ## License
 

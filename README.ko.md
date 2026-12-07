@@ -198,9 +198,11 @@ self-check, 포맷 검증, 노트 검증, 의사결정 기록, ADR
 
 이 스킬은 대부분 *규칙 적용 + grep*이라 가벼운 모델도 견딤. 다만 판단 호출(Stage 2 hit이 진짜 깨짐인지, 태그가 어느 축인지)은 복잡한 노트에서 강한 추론이 유리.
 
-- ✅ 강함: Claude Opus / Sonnet 4.6+ · Gemini 2.5 Pro · GPT-o3 — 복잡한 노트, 애매한 태그 축 판단, CJK + Latin 혼합 세그먼트
-- ✅ 적당: Claude Haiku 4.5+ · GPT-4o-mini — 단순 노트, 순수 기계적 self-check
+- ✅ 강함: 쓸 수 있는 가장 강한 모델 (the most capable model you have, e.g. Claude Opus) — 복잡한 노트, 애매한 태그 축 판단, CJK + Latin 혼합 세그먼트
+- ✅ 적당: 작고 빠른 모델 (e.g. Claude Haiku) — 단순 노트, 순수 기계적 self-check
 - ❌ 피하기: 강한 양자화된 로컬 모델 — 유니코드 정규식 처리 부정확
+
+Last verified: 2026-12
 
 ## 라이선스
 
