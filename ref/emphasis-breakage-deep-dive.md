@@ -24,16 +24,19 @@ A delimiter run is **right-flanking** if:
 
 ### How it interacts with `**`
 
-For `**` to act as a *opening* bold delimiter, it must be **left-flanking**. For it to act as a *closing* bold delimiter, it must be **right-flanking**. If both conditions are satisfiable, `*` (single) is *intraword*-restricted; `**` is more permissive but still bound by these rules.
+For `**` to act as an *opening* bold delimiter, it must be **left-flanking**. For it to act as a *closing* bold delimiter, it must be **right-flanking**. `*` and `**` follow exactly these rules. `_` and `__` add one more: they cannot open or close inside a word, which is why `__용어__는` breaks even with letters inside.
 
-The pathological case for **`**`** in mixed text:
+The cases that matter in mixed text ("outside" = the character on the far side of the delimiter from the bold text):
 
 | Position | Outside char | Inside char | Result |
 |---|---|---|---|
-| Opening `**` | word | whitespace | ✅ left-flanks, OK |
-| Opening `**` | word | punctuation | ❌ not left-flanking → does not open |
-| Closing `**` | whitespace | word | ✅ right-flanks, OK |
-| Closing `**` | word | punctuation | ❌ not right-flanking → does not close |
+| Opening `**` | anything | letter | ✅ left-flanking, opens |
+| Opening `**` | whitespace or punctuation | punctuation | ✅ left-flanking, opens (`"**용어**"`) |
+| Opening `**` | letter | punctuation | ❌ not left-flanking → does not open |
+| Opening `**` | anything | whitespace | ❌ never opens |
+| Closing `**` | anything | letter | ✅ right-flanking, closes |
+| Closing `**` | whitespace or punctuation | punctuation | ✅ right-flanking, closes |
+| Closing `**` | letter | punctuation | ❌ not right-flanking → does not close |
 
 When *one* delimiter fails to flank correctly, the pair never matches, and the entire span renders as literal asterisks.
 
@@ -48,16 +51,17 @@ The flanking rule was introduced to prevent `snake_case_variable` from rendering
 
 ## 2. Per-parser behavior
 
-All four reference parsers agree on the flanking-rule outcomes for the patterns in this skill:
+CommonMark-compliant parsers agree on the flanking-rule outcomes for the patterns in this skill:
 
 | Parser | Used by | Behavior |
 |---|---|---|
-| **cmark** | GitHub-Flavored Markdown, GitLab, Pandoc | Strict CommonMark — breaks per spec |
-| **markdown-it** | Obsidian (legacy mode), many Node tools | CommonMark-compliant — breaks identically |
-| **@lezer/markdown** | Obsidian (Live Preview), CodeMirror 6 | Lezer's incremental parser follows the same flanking logic — breaks identically |
-| **marked** | Many JS frameworks | Approximate CommonMark with quirks — *mostly* identical, occasional permissive divergence |
+| **cmark** / **cmark-gfm** | GitHub, GitLab | Reference CommonMark — breaks per spec |
+| **commonmark-hs** | Pandoc (`-f commonmark`) | Breaks per spec. `scripts/emphasis-check.pl` was checked against it line by line |
+| **markdown-it** | Many Node tools | CommonMark-compliant — breaks identically |
+| **@lezer/markdown** | CodeMirror 6, which Obsidian's editor is built on | Follows the same flanking logic |
+| **marked** | Many JS frameworks | Approximate CommonMark with quirks — occasional permissive divergence |
 
-**Key takeaway**: this is not an Obsidian-specific bug or a Live-Preview quirk. The same Korean line breaks on GitHub, GitLab, Pandoc, and Notion's import.
+Obsidian does not document which parser its Reading View uses, but the breakage reproduces in both views, and the Obsidian forum request to treat CJK punctuation as letters (forum.obsidian.md, "Markdown: Treat CJK punctuation symbols as letters", open since 2022) confirms the behaviour. **Key takeaway**: this is not an Obsidian-specific bug or a Live-Preview quirk. The same Korean line breaks on GitHub and in Pandoc.
 
 ### How to verify yourself
 
@@ -247,7 +251,7 @@ SmartyPants (curly-quote conversion) is **orthogonal** to flanking. Curly `"` an
 
 ### "Use `_..._` instead, it's safer"
 
-No, it's worse. The underscore has **intraword-emphasis restriction** that the asterisk doesn't — `_foo_bar_` is *never* emphasis, even when the asterisk would succeed. So underscores fail in *more* cases, not fewer.
+No, it's worse. The underscore has an **intraword restriction** the asterisk doesn't: `_` cannot open or close when letters sit on both sides. In CJK prose a particle always sits outside, so `__용어__는` breaks where `**용어**는` renders. (The restriction is why `_foo_bar_` renders as *foo_bar*: the inner `_` is ignored.)
 
 ### "Standalone `**"quote"**` always breaks"
 
@@ -274,18 +278,10 @@ GitHub uses cmark with extensions (GFM). The extensions add tables, task lists, 
 Run this against your vault to find existing breakage:
 
 ```bash
-cd /path/to/vault
-
-# Stage 1 closing-side break (highest signal)
-grep -rnP '[\)\]"'\''\.,:;!?\$…—–]\*\*[가-힣\p{Han}\p{Hiragana}\p{Katakana}A-Za-z0-9]' --include='*.md' .
-
-# Stage 1 opening-side break
-grep -rnP '[가-힣\p{Han}\p{Hiragana}\p{Katakana}A-Za-z0-9]\*\*["\(\[\$「『]' --include='*.md' .
+scripts/audit-vault.sh /path/to/vault
 ```
 
-CJK heavy vault: expect many hits on first run. Latin-only vault: usually zero or near-zero.
-
-For per-file batch fixing, see `SKILL.md` §10 Stage 1 grep + §6 fix patterns.
+It applies the flanking rule to every `**` / `__` run (`scripts/emphasis-check.pl`), so it neither flags the safe rewrites in §5 nor misses breakage next to `·`, `。` or a backtick, which the older regex checks did. CJK-heavy vault: expect many hits on first run. Latin-only vault: usually zero or near-zero.
 
 ---
 
