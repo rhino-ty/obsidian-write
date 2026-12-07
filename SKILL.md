@@ -1,38 +1,46 @@
 ---
 name: obsidian-write
 description: >
-  Convention SSoT for Obsidian vault note writing — heading depth (h2~h4),
-  horizontal-rule placement, tab indentation, CommonMark emphasis-breakage
-  guard, sticker frontmatter, 5-axis tag model, PARA classification, Korean
-  punctuation policy (em dash ban), plus post-write grep self-check.
-  CJK-optimized — Korean / Japanese / Chinese particle attachment makes
-  `**bold**` far more fragile than in Latin, and Korean prose rejects
-  punctuation English leans on (em dash, en dash, semicolon) while keeping
-  `·`; this skill ships dedicated procedures for both. Other Obsidian writing
-  skills delegate convention authority here via vault signal
-  `.claude/skills/obsidian-write/SKILL.md`. Output language follows the
-  user (Korean request → Korean note). Full rules in SKILL.md, deep-dive
-  in ref/, vault-note demos in examples/.
-
-  ALWAYS trigger: writing or editing a vault .md; explicit format / self-check
-  / emphasis-breakage check request; any other Obsidian writing skill firing
-  in the vault (auto-delegated).
-
-  Triggers (KO): 옵시디언, 노트 작성, 강조 깨짐, 헤더 규칙, 태그, sticker, PARA, vault 컨벤션, self-check, 의사결정 기록, ADR, 엠대쉬, 문장부호, 줄표, 번역문투.
-  Triggers (EN): obsidian, note convention, emphasis breakage, heading rule, tag axis, sticker, vault convention, self-check, PARA, ADR, em dash, punctuation policy.
-  Triggers (JA): オブシディアン, ノート作成, 強調が壊れる, 見出し, タグ, セルフチェック.
-  Triggers (ZH): Obsidian, 笔记写作, 强调失效, 标题, 标签, 自查.
-  Triggers (ES/FR/DE/IT): obsidian + nota/note/Notiz/nota + convención/convention/Konvention/convenzione + énfasis/gras/Hervorhebung/grassetto.
-
-  Do NOT trigger for: plain markdown outside an Obsidian vault; interactive
-  dataviewjs visualizations; review-note authoring itself (polymedia-review-skill
-  owns that workflow and delegates here for format only); blog conversion
-  (review-myblog-converter); Logseq / Notion / Bear / plain markdown ecosystems.
+  Convention SSoT for writing and editing notes in an Obsidian vault: heading
+  depth, horizontal rules, indentation, CommonMark emphasis-breakage guard, sticker frontmatter, 5-axis tags, PARA
+  classification, optional Korean punctuation policy (em dash ban), and a
+  mandatory post-write grep self-check. CJK-optimized, since Korean / Japanese
+  / Chinese particles make `**bold**` far more fragile than in Latin text.
+  Other Obsidian writing skills delegate format authority here via the vault
+  signal `.claude/skills/obsidian-write/SKILL.md`. Use when writing or editing a vault .md, when asked for a format,
+  self-check, or emphasis-breakage check, or when another Obsidian writing
+  skill fires in the vault. Triggers: obsidian, vault convention, emphasis
+  breakage, self-check, PARA, em dash, 옵시디언, 노트 작성, 강조 깨짐, 엠대쉬,
+  オブシディアン, 強調が壊れる, 笔记写作, 强调失效. Not for plain markdown outside a
+  vault, Logseq / Notion / Bear, dataviewjs widgets, review-note authoring
+  itself, or blog conversion. Full trigger list: "When to use" in the body.
 ---
 
 # obsidian-write — Obsidian Vault Writing Convention SSoT
 
 > A single authoritative document for repeatedly-applied decisions when writing Obsidian notes: heading depth, emphasis-breakage rule, 5-axis tags, sticker frontmatter, PARA classification. Other writing skills delegate to this file as the convention authority via a vault signal.
+
+## When to use
+
+**Always trigger** when:
+
+- writing or editing a `.md` file inside an Obsidian vault
+- the user explicitly asks for a format check, a self-check, or an emphasis-breakage check
+- any other Obsidian writing skill fires in the vault (format authority is auto-delegated here)
+
+**Triggers by language**
+
+| Lang | Keywords |
+|---|---|
+| KO | 옵시디언, 노트 작성, 강조 깨짐, 헤더 규칙, 태그, sticker, PARA, vault 컨벤션, self-check, 의사결정 기록, ADR, 엠대쉬, 문장부호, 줄표, 번역문투 |
+| EN | obsidian, note convention, emphasis breakage, heading rule, tag axis, sticker, vault convention, self-check, PARA, ADR, em dash, punctuation policy |
+| JA | オブシディアン, ノート作成, 強調が壊れる, 見出し, タグ, セルフチェック |
+| ZH | Obsidian, 笔记写作, 强调失效, 标题, 标签, 自查 |
+| ES / FR / DE / IT | obsidian + nota / note / Notiz / nota + convención / convention / Konvention / convenzione + énfasis / gras / Hervorhebung / grassetto |
+
+**Do NOT trigger for**: plain markdown outside an Obsidian vault; interactive dataviewjs visualizations; review-note authoring itself (polymedia-review-skill owns that workflow and delegates here for format only); blog conversion (review-myblog-converter); Logseq / Notion / Bear / plain markdown ecosystems.
+
+Full rules live in this file, deep-dives in `ref/`, and vault-note demos in `examples/`.
 
 ## Quick Map
 
