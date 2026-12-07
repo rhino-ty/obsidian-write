@@ -101,7 +101,7 @@ Without one, a project folder is opaque. Six months later you don't remember wha
 
 This note used to double as the carrier of the folder's icon (Make.md reads it from a same-name folder spec note). With an icon plugin that stores folder icons itself, the icon moves out, and the note only exists when there is context worth writing. A folder with nothing to explain gets no overview.
 
-Stage 1 self-check on this file: zero hits. Pass.
+Self-check (`scripts/audit-vault.sh`) on the note: zero hits. Pass.
 
 ---
 

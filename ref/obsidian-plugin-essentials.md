@@ -309,14 +309,13 @@ Linter and this skill's §10 self-check **overlap, but neither fully replaces th
 |---|---|---|
 | Trailing whitespace, mixed tabs/spaces | ✅ auto-fix | Partially (§5 covers tab indent) |
 | Heading levels (no h1 if config says so) | ✅ auto-fix on save | Detects, doesn't auto-fix |
-| CommonMark flanking emphasis breakage (`**활용(exploitation)**과`) | ❌ Not detected by default | ✅ Stage 1 grep catches it |
-| CJK-specific particle attachment | ❌ Not aware | ✅ Check D specifically targets it |
-| `==highlight==` flanking | ❌ Not detected | ✅ Same flanking rule as `**`, grep variants in syntax-reference §8 |
+| CommonMark flanking emphasis breakage (`**활용(exploitation)**과`), incl. CJK particles | ❌ Not detected by default | ✅ `audit-vault.sh` applies the flanking rule |
+| `==highlight==` flanking | ❌ Not detected | ⚠️ Same rule as `**`, checked by eye (syntax-reference §8) |
 | Frontmatter property order | ✅ Configurable | Not addressed |
-| `---` between h2 sections only | ✅ Configurable as a rule | ✅ §4 + Stage 3 grep |
-| Numbered headers (`## 1. Topic`) | ✅ Configurable | ✅ Stage 1 grep (4) |
+| `---` between h2 sections only | ✅ Configurable as a rule | ✅ §4, `[hr]` hit |
+| Numbered headers (`## 1. Topic`) | ✅ Configurable | ✅ `[numbered]` hit |
 
-**Bottom line**: Linter catches more *general* markdown issues automatically (good for trailing whitespace, heading levels). This skill catches the *CJK-specific emphasis breakage* that Linter doesn't know about. **Run both**: Linter as a save-time auto-fixer, this skill's §10 grep as a CJK-targeted detector.
+**Bottom line**: Linter catches more *general* markdown issues automatically (good for trailing whitespace, heading levels). This skill catches the *CJK-specific emphasis breakage* that Linter doesn't know about. **Run both**: Linter as a save-time auto-fixer, this skill's §10 check as a CJK-aware detector.
 
 **Install + first 5 minutes**:
 1. Install → Enable

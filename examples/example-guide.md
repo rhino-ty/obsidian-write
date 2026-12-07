@@ -146,7 +146,7 @@ Future patch likely to nerf Doomfist again; alt picks in the table may shift.
 
 The currency metadata (`patch` field + "will go stale" notes) is an opinionated extension — not in the SKILL.md core conventions but a useful pattern for time-sensitive reference notes.
 
-Stage 1 self-check on this file: zero hits. Pass.
+Self-check (`scripts/audit-vault.sh`) on the note: zero hits. Pass.
 
 ---
 

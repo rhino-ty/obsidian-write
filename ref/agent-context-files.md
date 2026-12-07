@@ -139,7 +139,7 @@ heading depth, emphasis-breakage rule, sticker frontmatter, 5-axis tag
 model, post-write self-check, etc.
 
 When creating or editing any .md note in this vault, follow obsidian-write
-SKILL.md §1-§7 and run §10 Stage 1 grep before reporting completion.
+SKILL.md §1-§7 and run its §10 check before reporting completion.
 ```
 
 That single delegation paragraph saves you from repeating the conventions inline. The agent reads the agent context file, sees the delegation, and walks into the skill for the full ruleset.
@@ -166,7 +166,7 @@ The agent needs to know which plugins drive conventions vs. which are decorative
 - Iconic ✅ — note icons generated from `sticker` frontmatter, folder icons set in its UI (or: Make.md ✅ — reads `sticker` natively)
 - Dataview ✅ — frontmatter properties are queryable
 - Tag Wrangler ✅ — bulk tag operations enabled
-- Linter ❌ — not installed; obsidian-write §10 grep is the only emphasis check
+- Linter ❌ — not installed; obsidian-write §10 is the only emphasis check
 - Periodic Notes ❌ — daily notes are created manually
 ```
 
@@ -209,7 +209,7 @@ Agent context files are markdown but they aren't *vault notes* in the same sense
 | **§7 5-axis tag model** | ❌ Skip | Agent context files aren't part of the vault's classification axis. Tagging them gets noisy |
 | **§8 PARA path** | ❌ Skip | Agent context files live at vault root, not under PARA/ |
 | **§1 ADR-style** | ⚠️ Optional | Useful if you record agent-config decisions, but most agent context is descriptive, not decision-laden |
-| **§10 Post-write self-check** | ✅ Yes | Run §10 Stage 1 grep after editing — CJK emphasis can break here too |
+| **§10 Post-write self-check** | ✅ Yes | Run `scripts/audit-vault.sh` on the file after editing — CJK emphasis can break here too |
 
 ## 5. The "single agent context file or many?" question
 
@@ -274,8 +274,8 @@ A minimal but useful CLAUDE.md / AGENTS.md template for an Obsidian vault using 
 
 Convention authority: `obsidian-write` skill installed at
 `.claude/skills/obsidian-write/SKILL.md`. Follow SKILL.md §1-§7
-for all formatting; run §10 Stage 1 grep before reporting completion.
-For CJK content, also run `ref/cjk-language-extra-checks.md` Check D.
+for all formatting; run its §10 check (`scripts/audit-vault.sh`) on
+every note you write before reporting completion.
 
 ## Active projects
 

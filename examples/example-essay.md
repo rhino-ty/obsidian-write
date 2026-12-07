@@ -112,7 +112,7 @@ The deeper question — whether the tanking instinct is a strength or a limitati
 
 Note the deliberate use of *italics* for soft emphasis ("be") instead of bold; emphasis-breakage rules apply to single `*` the same way but here the surrounding whitespace makes it safe.
 
-Stage 1 self-check on this file: zero hits. Pass.
+Self-check (`scripts/audit-vault.sh`) on the note: zero hits. Pass.
 
 ---
 

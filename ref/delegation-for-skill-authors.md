@@ -41,10 +41,10 @@ The `.claude/skills/obsidian-write/SKILL.md` signal is intentionally specific �
 | Heading rules (h2~h4, no h1, no numbered headers) | ✅ Always | See `obsidian-write/SKILL.md` §3 |
 | Horizontal rule (`---` between h2 sections only) | ✅ Always | §4 |
 | Indentation (tabs, not spaces) | ✅ Always | §5 |
-| Emphasis-breakage rule + CJK procedure | ✅ Always | §6 + `ref/cjk-language-extra-checks.md` — critical for CJK content |
+| Emphasis-breakage rule | ✅ Always | §6 — critical for CJK content |
 | Sticker frontmatter format | ✅ Always | §2; your skill *may* provide medium-specific stickers (e.g., polymedia provides per-medium emojis like 📖 for book, 🎮 for game) |
 | `==highlight==` flanking rule | ✅ Always | Same flanking rule as `**`; see §6 + syntax-reference §8 |
-| Post-write self-check (Stage 1 + CJK Check D) | ✅ Always | §10 — your skill should invoke this before reporting completion |
+| Post-write self-check (`scripts/audit-vault.sh`) | ✅ Always | §10 — your skill should invoke this before reporting completion |
 | 5-axis tag model | ⚠️ Negotiable | If your skill has a domain-specific tag policy (e.g., polymedia uses `tags: [book]` per medium), that wins for those specific tags. The 5-axis model still applies to anything else |
 | PARA path | ⚠️ Negotiable | If your skill defines a domain-specific path (e.g., `PARA/3. Resource/{medium}/reviews/{title}.md`), that wins. Default to whatever path policy you've defined |
 | Your skill's own workflow (interviews, analysis, templates) | ❌ Never delegate | This is your skill's identity. `obsidian-write` must not interfere |
@@ -69,14 +69,11 @@ The `.claude/skills/obsidian-write/SKILL.md` signal is intentionally specific �
    ↓
 7. Write the file
    ↓
-8. Run obsidian-write/SKILL.md §10 Stage 1 self-check grep
-   ├─ All empty → continue
-   └─ Hits → fix per §6 patterns + ref/emphasis-breakage-deep-dive.md
+8. Run obsidian-write/scripts/audit-vault.sh on the note (§10)
+   ├─ No hits → continue
+   └─ Hits → fix per §6 patterns + ref/emphasis-breakage-deep-dive.md, re-run
    ↓
-9. If CJK content: also run ref/cjk-language-extra-checks.md
-   procedure (Checks A, B, D)
-   ↓
-10. Report completion to user
+9. Report completion to user
 ```
 
 ## How to announce delegation in your skill's SKILL.md
@@ -92,7 +89,7 @@ exists), this skill **defers convention authority** to it. Specifically:
 
 - Heading depth, hr placement, indentation, emphasis-breakage rule,
   sticker frontmatter format → from obsidian-write §2-§6
-- Post-write self-check → from obsidian-write §10 + ref/cjk-...
+- Post-write self-check → obsidian-write §10 (`scripts/audit-vault.sh`)
 
 This skill retains authority over:
 - [domain-specific item 1] — e.g., the interview workflow
@@ -153,9 +150,9 @@ Fix: non-negotiables (heading depth, no h1) are non-negotiable. Adapt your templ
 
 ### Mistake 4 — Skipping the post-write self-check
 
-Symptom: your skill reports "done" without running §10 grep.
+Symptom: your skill reports "done" without running the §10 check.
 
-Fix: invoke the grep before reporting completion. CJK content + emphasis-breakage is the most common silent-failure mode.
+Fix: run `scripts/audit-vault.sh` on the note before reporting completion. CJK content + emphasis-breakage is the most common silent-failure mode.
 
 ## Reference paths
 
@@ -164,7 +161,9 @@ When delegating from another skill, the canonical file paths your skill should r
 ```
 .claude/skills/obsidian-write/SKILL.md                                # main conventions
 .claude/skills/obsidian-write/ref/emphasis-breakage-deep-dive.md      # §6 deep-dive
-.claude/skills/obsidian-write/ref/cjk-language-extra-checks.md        # §10 CJK procedure
+.claude/skills/obsidian-write/ref/cjk-language-extra-checks.md        # §6 per-language background
+.claude/skills/obsidian-write/ref/optional-policies.md                # §6 Optional policies
+.claude/skills/obsidian-write/scripts/audit-vault.sh                  # §10 self-check
 .claude/skills/obsidian-write/ref/obsidian-syntax-reference.md        # §11 syntax catalog
 .claude/skills/obsidian-write/ref/obsidian-plugin-essentials.md       # plugin context
 .claude/skills/obsidian-write/ref/para-classification.md              # §8 PARA (this folder's sibling)

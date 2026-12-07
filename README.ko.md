@@ -49,17 +49,16 @@ CommonMark의 flanking 규칙 때문에 `**볼드**`는 구분자 바로 안에 
 
 이 스킬은:
 - 마스터 룰 한 줄 + 6 깨짐 패턴 + 보편 수정법
-- CJK 전용 추가 절차 (`ref/cjk-language-extra-checks.md`)
-- 저장 후 grep 4종 (Stage 1 — 잡히면 거의 진짜 깨짐)
-- 한국어 학술 노트 최빈 케이스 ("영문 병기 + 조사")는 grep Check D로 정밀 포착
+- 언어별로 왜 깨지는지 설명 (`ref/cjk-language-extra-checks.md`)
+- 저장 후 검사 스크립트가 CommonMark flanking 규칙을 그대로 적용한다. 그래서 진짜 깨짐만 잡고 안전한 수정형(`"**용어**"`, `**용어**(병기)`)은 잡지 않는다
 
 ## 핵심 기능
 
 - **컨벤션 SSoT** — 헤더·구분선·들여쓰기·강조·sticker·태그·PARA 한 곳에
 - **계층 채택** — Core / Recommended / Optional, 자기 vault에 맞춰 선택
-- **CJK 강조 깨짐 가드** — 마스터 룰 + 6 패턴 + 안전 수정 + grep 4-pack
+- **CJK 강조 깨짐 가드** — 마스터 룰 + 6 패턴 + 안전 수정 + flanking 규칙 검사
 - **위임 인터페이스** — vault 시그널로 다른 작성 스킬 자동 위임
-- **저장 후 self-check** — Stage 1 좁은 grep (고신뢰) + Stage 2 광범 grep (보조) + Stage 3 hr 검증
+- **저장 후 self-check** — 노트에 `scripts/audit-vault.sh`: 강조 깨짐 · h1 · 번호 헤더 · 잘못 놓인 `---`
 - **모범 노트 8개** — 학습 / 수필 / 공략 / 정보성 / MOC / 폴더 개요 / 데일리 / fix before-after
 - **참고 자료** — CommonMark flanking 심화, 파서별 동작, CJK 전용 절차
 
@@ -201,7 +200,7 @@ self-check, 포맷 검증, 노트 검증, 의사결정 기록, ADR
 
 ## 모델 권장
 
-이 스킬은 대부분 *규칙 적용 + grep*이라 가벼운 모델도 견딤. 다만 판단 호출(Stage 2 hit이 진짜 깨짐인지, 태그가 어느 축인지)은 복잡한 노트에서 강한 추론이 유리.
+이 스킬은 대부분 *규칙 적용 + grep*이라 가벼운 모델도 견딤. 다만 판단 호출(어떤 수정이 자연스러운지, 태그가 어느 축인지)은 복잡한 노트에서 강한 추론이 유리.
 
 - ✅ 강함: 쓸 수 있는 가장 강한 모델 (the most capable model you have, e.g. Claude Opus) — 복잡한 노트, 애매한 태그 축 판단, CJK + Latin 혼합 세그먼트
 - ✅ 적당: 작고 빠른 모델 (e.g. Claude Haiku) — 단순 노트, 순수 기계적 self-check

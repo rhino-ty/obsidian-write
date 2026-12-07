@@ -94,7 +94,7 @@ The 3-layer structure (Foundational / Practical / Forks) handles three failure m
 
 The **Open threads** section is the most-used part for the author — it's the writing backlog, surfaced where they'll see it during navigation.
 
-Stage 1 self-check on this file: zero hits. Pass.
+Self-check (`scripts/audit-vault.sh`) on the note: zero hits. Pass.
 
 ---
 

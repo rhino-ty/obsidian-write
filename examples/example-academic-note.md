@@ -127,7 +127,7 @@ The handshake is the **3-message exchange** establishing the connection. Slow-st
 - §8 *PARA* — placed in `2. Area/` (ongoing learning, not a one-shot project)
 - §11 *Cross-links* — wikilinks to prereq/follow-up lectures and the topic MOC
 
-Stage 1 self-check on this file: zero hits. Pass.
+Self-check (`scripts/audit-vault.sh`) on the note: zero hits. Pass.
 
 ---
 

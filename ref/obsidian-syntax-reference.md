@@ -346,17 +346,12 @@ Renders with a yellow background. Compatible with GFM and other parsers that sup
 The `==highlight==` delimiter follows CommonMark flanking rules — *just like* `**` and `*`. The same Korean-particle breakage patterns apply:
 
 ```
-❌ ==강조 텍스트==이다       ← Korean particle after closing == → breaks
-✅ ==강조 텍스트== 이다       ← whitespace after closing
-✅ "==강조 텍스트==이다"     ← surrounding punct shifts the rule
+❌ ==강조(gloss)==이다        ← `)` inside the closing == + particle outside → breaks
+✅ ==강조==(gloss)이다        ← letter inside: safe, particle or not
+✅ ==강조 텍스트==이다        ← letter inside: safe
 ```
 
-Run `SKILL.md §10` Stage 1 grep with `=` substituted for `*` to catch highlight-breakage in CJK notes:
-
-```bash
-grep -nP '[\)\]"'\''\.,:;!?\$…—–。、」』]==[\p{Hangul}\p{Hiragana}\p{Katakana}\p{Han}]' *.md
-grep -nP '[\p{Hangul}\p{Hiragana}\p{Katakana}\p{Han}]==["\(\[\$「『]' *.md
-```
+`scripts/audit-vault.sh` checks `**` and `__` only. Check `==` by eye against the master rule in `SKILL.md` §6.
 
 ---
 

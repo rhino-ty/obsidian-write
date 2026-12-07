@@ -89,12 +89,11 @@ Daily notes have **the opposite optimization target** from regular notes. Perman
 The compromise this skill recommends:
 - Minimal frontmatter (sticker, created, 2 tags max)
 - Loose internal structure (h2 sections OK, but don't agonize)
-- Stage 1 self-check still applies (don't break bold accidentally)
-- BUT: skip Stage 2/3 advisory grep on daily notes. The cost-benefit doesn't work.
+- The self-check still applies (don't break bold accidentally)
 
 The **Notes captured** section is the highest-leverage part of a daily note. It's the bridge to permanent notes — items there get reviewed in the weekly retro and either elevated, deferred, or dropped.
 
-Stage 1 self-check on this file: zero hits. Pass.
+Self-check (`scripts/audit-vault.sh`) on the note: zero hits. Pass.
 
 ---
 

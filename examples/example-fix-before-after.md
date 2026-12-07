@@ -1,18 +1,18 @@
 # example-fix-before-after.md
 
-> A worked example of finding and fixing emphasis-breakage in an existing vault note. Walks through the full loop: open broken note → run `SKILL.md §10` Stage 1 grep → interpret hits → apply `SKILL.md §6` safe-rewrite patterns → re-grep to confirm. This is the most common usage pattern after Day 1 of adopting this skill.
+> A worked example of finding and fixing emphasis-breakage in an existing vault note. Walks through the full loop: open broken note → run the `SKILL.md §10` check → interpret hits → apply `SKILL.md §6` safe-rewrite patterns → re-run to confirm. This is the most common usage pattern after Day 1 of adopting this skill.
 
 ---
 
 ## Scenario
 
-You've been writing Korean academic notes for a year. You install this skill, run a vault audit per `ref/cjk-language-extra-checks.md §6`, and one note comes back with the most hits:
+You've been writing Korean academic notes for a year. You install this skill, run `scripts/audit-vault.sh` over the vault, and one note comes back with the most hits:
 
 ```
 PARA/2. Area/computer-security/8강. 인증 및 접근통제.md
 ```
 
-The note opens, looks plausibly fine in Live Preview, but in Reading View several bold spans render as literal `**asterisks**`. The grep audit confirmed there are 11 breakage instances. This walkthrough fixes them.
+The note opens, looks plausibly fine in Live Preview, but in Reading View several bold spans render as literal `**asterisks**`. The audit reports 6 breakage instances on 5 lines. This walkthrough fixes them.
 
 ---
 
@@ -82,112 +82,65 @@ tags:
 
 ---
 
-## Run Stage 1 grep
+## Run the check
 
 ```bash
-cd "PARA/2. Area/computer-security"
-
-# Stage 1 (1) — closing-side break: punct inside `**` + word char outside
-grep -nP '[\)\]"'\''\.,:;!?\$…—–]\*\*[가-힣A-Za-z0-9]' "8강. 인증 및 접근통제.md"
+scripts/audit-vault.sh "PARA/2. Area/computer-security/8강. 인증 및 접근통제.md"
 ```
 
-Output:
+Output (file path shortened):
 
 ```
-22:각 요소가 **단독으로 사용되면(single-factor)**보안이 약하다.
-22:**다중요소 인증(MFA, Multi-Factor Authentication)**이라고 한다.
-43:| **DAC**(임의적) | 자원 소유자 | 높음 | 낮음 |
-44:| **MAC**(강제적) | 시스템 | 낮음 | 높음 |
-45:| **RBAC**(역할 기반) | 관리자 | 중간 | 높음 |
-51:1. **MFA(Multi-Factor Authentication)**가 단일 요소보다 강한 이유는?
+── emphasis breakage ──
+8강.md:23: [close] ** between ")" and "보" cannot close bold :: 각 요소가 **단독으로 사용되면(single-factor)**보안이 …
+8강.md:23: [close] ** between ")" and "이" cannot close bold :: … **다중요소 인증(MFA, Multi-Factor Authentication)**이라고 한다.
+8강.md:31: [close] ** between ")" and "가" cannot close bold :: - **자원 소유자(owner)**가 권한을 부여
+8강.md:37: [close] ** between ")" and "이" cannot close bold :: - **시스템(security policy)**이 권한을 강제
+8강.md:43: [close] ** between ")" and "을" cannot close bold :: - **역할(role)**을 매개로 권한을 부여
+8강.md:57: [close] ** between ")" and "가" cannot close bold :: 1. **MFA(Multi-Factor Authentication)**가 단일 요소보다 강한 이유는?
 ```
 
-6 hits. All are the same pattern: bold ending with `)` immediately followed by a Korean particle.
+6 hits on 5 lines, all the same pattern: a bold ending in `)` with a Korean particle right after it.
 
-```bash
-# Stage 1 (2) — opening-side break
-grep -nP '[가-힣A-Za-z0-9]\*\*["\(\[\$「『]' "8강. 인증 및 접근통제.md"
-```
-
-Output:
-
-```
-43:| **DAC**(임의적) | 자원 소유자 | 높음 | 낮음 |
-44:| **MAC**(강제적) | 시스템 | 낮음 | 높음 |
-45:| **RBAC**(역할 기반) | 관리자 | 중간 | 높음 |
-```
-
-3 hits — but wait, these are *also* the table-row entries from above. The Stage 1 (1) grep already caught the closing `**` against `)`, and Stage 1 (2) caught the opening `**` against `(` after `DAC`/`MAC`/`RBAC`. *Both sides break in these three cases* — the worst pattern from `SKILL.md §6 Pattern 3`.
-
-```bash
-# CJK extra grep (ref/cjk-language-extra-checks.md §3 Check D)
-grep -nP '\)\*\*(이|가|은|는|을|를|의|와|과|에|으로|에서|이다|이며|이고|하고|입니다)' "8강. 인증 및 접근통제.md"
-```
-
-Output:
-
-```
-22:각 요소가 **단독으로 사용되면(single-factor)**보안이 약하다.
-22:**다중요소 인증(MFA, Multi-Factor Authentication)**이라고 한다.
-51:1. **MFA(Multi-Factor Authentication)**가 단일 요소보다 강한 이유는?
-```
-
-3 hits — confirms the Korean gloss + particle pattern. Same lines as Stage 1 (1).
-
-Total **unique** breakage lines: 22, 43, 44, 45, 51. Five lines.
+Not reported: the comparison table rows `| **DAC**(임의적) | …`. They look similar but render fine, because the closing `**` has the letter `C` inside. Punctuation *outside* a letter-ended bold is safe, which is the whole point of the §6 rewrite. An older regex-based check flagged these rows; the flanking-rule check does not.
 
 ---
 
 ## Diagnose each hit
 
-### Line 22 — two breaks in one line
+### Line 23 — two breaks in one line
 
 ```
 각 요소가 **단독으로 사용되면(single-factor)**보안이 약하다. 두 요소 이상을 결합하면 **다중요소 인증(MFA, Multi-Factor Authentication)**이라고 한다.
 ```
 
-Pattern 4 from `SKILL.md §6`: Korean academic gloss + particle. Both bolds end with `)` and are followed by a Korean particle (`보안`, `이라고`).
+Pattern 1 from `ref/emphasis-breakage-deep-dive.md` §3: Korean academic gloss + particle. Both bolds end with `)` and are followed by a Korean particle (`보안`, `이라고`).
 
-**Fix** (`SKILL.md §6 Recipe A`): pull the gloss outside the bold.
+**Fix** (Recipe A, deep-dive §5): pull the gloss outside the bold.
 
 ```
 각 요소가 **단독으로 사용되면**(single-factor) 보안이 약하다. 두 요소 이상을 결합하면 **다중요소 인증**(MFA, Multi-Factor Authentication)이라고 한다.
 ```
 
-### Lines 43–45 — table cells
+### Lines 31, 37, 43 — list items
 
 ```
-| **DAC**(임의적) | 자원 소유자 | 높음 | 낮음 |
-| **MAC**(강제적) | 시스템 | 낮음 | 높음 |
-| **RBAC**(역할 기반) | 관리자 | 중간 | 높음 |
+- **자원 소유자(owner)**가 권한을 부여
+- **시스템(security policy)**이 권한을 강제
+- **역할(role)**을 매개로 권한을 부여
 ```
 
-Pattern 3 from `SKILL.md §6`: word-char on both sides of bold, punctuation inside. Both `**DAC**(임의적)` and `**MAC**(강제적)` and `**RBAC**(역할 기반)` break.
+The same pattern inside list items. The `- ` bullet gives the opening `**` whitespace, but the closing side still breaks.
 
-Wait — does `|` count as the "outside" character? Let's check. `|` is the table cell delimiter and acts as line-position punctuation, not as a word char. So actually `| **DAC**(임의적)` should be safe on the opening side (` ` after `|` is whitespace). But the closing `**DAC**` is followed by `(임의적)` directly — `(` is opening punctuation inside the bold? No, `(` is *outside* the closing `**` here.
+**Fix**: gloss outside, as in the after note: `- **자원 소유자**(owner)가 권한을 부여`.
 
-Re-reading: `**DAC**(임의적)` — closing `**` is preceded by `C` (letter, inside the bold) and followed by `(` (punctuation, outside). The flanking rule says the closing must NOT be preceded by punctuation OR (preceded by punctuation AND followed by punctuation or whitespace). Here: preceded by letter (good), followed by `(` punctuation — actually this is fine for closing.
-
-So `**DAC**(임의적)` *should not* break. Let me re-check the grep.
-
-The grep `[가-힣A-Za-z0-9]\*\*["\(\[\$「『]` matches `C**(`. But that doesn't mean it breaks. This is a **Stage 1 (2) false positive** — the grep flags the case but the actual rendering is fine because:
-
-- Outside closing `**`: `(` (punctuation, but flanking spec gives leniency for punctuation-flanking)
-- Inside closing `**`: `C` (letter — safe)
-
-Per `SKILL.md §10` advice: "Stage 1 hits are *almost* always real, but verify."
-
-In practice: `**DAC**(임의적)` renders correctly. The grep flagged a borderline pattern that turns out to be safe. **No fix needed** on lines 43–45.
-
-> ⚠️ Lesson: Even Stage 1 has occasional false positives at the *table-cell + word-immediately-after-bold + opening-paren* boundary. Always verify in Reading View.
-
-### Line 51 — self-check question
+### Line 57 — self-check question
 
 ```
 1. **MFA(Multi-Factor Authentication)**가 단일 요소보다 강한 이유는?
 ```
 
-Pattern 4 again. Closing `**` against `)` + Korean particle `가`.
+Pattern 4 (list item, closing side). Closing `**` against `)` + Korean particle `가`.
 
 **Fix**: pull the gloss outside the bold.
 
@@ -264,17 +217,13 @@ tags:
 
 ---
 
-## Re-run grep to confirm
+## Re-run to confirm
 
 ```bash
-# All Stage 1 + CJK extra
-grep -nP '[\)\]"'\''\.,:;!?\$…—–]\*\*[가-힣A-Za-z0-9]' "8강. 인증 및 접근통제.md"
-grep -nP '\)\*\*(이|가|은|는|을|를|의|와|과|에|으로|에서|이다|이며|이고|하고|입니다)' "8강. 인증 및 접근통제.md"
+scripts/audit-vault.sh "PARA/2. Area/computer-security/8강. 인증 및 접근통제.md"
 ```
 
-Output: empty.
-
-Stage 1 (2) still returns the three table-cell lines (as expected — they're rendering correctly despite triggering the grep). Document this as the verified-safe exception, move on.
+Output: `Total hits: 0`, exit code 0.
 
 ---
 
@@ -282,9 +231,9 @@ Stage 1 (2) still returns the three table-cell lines (as expected — they're re
 
 1. **Korean academic notes with English glosses are the highest-frequency breakage source.** If your vault has lecture notes with `**한국어 용어(English Gloss)**Korean particle` patterns, expect double-digit hits on first audit.
 
-2. **The fix is mechanical.** All five breakage lines used `Recipe A` (move the gloss outside the bold). Once you've internalized this, you can edit at type-time without referring back.
+2. **The fix is mechanical.** All six breaks used `Recipe A` (move the gloss outside the bold). Once you've internalized this, you can edit at type-time without referring back.
 
-3. **Stage 1 has rare false positives at `**WORD**(.. ..)` table cells.** Verify the actual render in Reading View when the grep flags a pattern that "looks fine" in Live Preview.
+3. **Look-alikes are not breaks.** `**DAC**(임의적)` has the same characters as the broken lines in a different order. Which side of the `**` the punctuation sits on is what matters.
 
 4. **Updating `reviewed:` frontmatter at fix-time is a useful habit.** The fixed note now has a record that 2026-06-05 was when it was last revisited, supporting any spaced-repetition workflow.
 
@@ -294,11 +243,11 @@ Stage 1 (2) still returns the three table-cell lines (as expected — they're re
 
 ## Conventions applied (to this example itself)
 
-- §3 *Heading* — h2 sections (Scenario, Before, Run Stage 1 grep, Diagnose, After, Re-run, Lessons, Conventions), h3 for individual hit diagnoses
-- §6 *Emphasis* — every `**bold**` in the demonstration code is intentional; the broken examples are flagged as ❌ explicitly so the grep self-check (if run on this example file) would flag them as expected behavior — they're teaching code, not real prose
+- §3 *Heading* — h2 sections (Scenario, Before, Run the check, Diagnose, After, Re-run, Lessons, Conventions), h3 for individual hit diagnoses
+- §6 *Emphasis* — every `**bold**` in the demonstration code is intentional; the broken examples are flagged as ❌ explicitly so the self-check would flag them if they were outside a code fence — they're teaching code, not real prose
 - §11 *Cross-links* — none; this is a standalone demo
 
-Note on false-positive: when you run Stage 1 grep on *this* example file, it WILL flag the broken examples shown in `## The broken note (excerpt — before)`. That's expected; the broken code is the *content* of the example. False-positive in the sense that "the broken code is intentional".
+`scripts/audit-vault.sh` skips fenced code, so it reports nothing on this file itself: the broken note above lives inside a fence. Extract it to a `.md` file to reproduce the output shown.
 
 ---
 
@@ -307,16 +256,13 @@ Note on false-positive: when you run Stage 1 grep on *this* example file, it WIL
 This example is workflow-shaped, not note-shaped, so the "template" is really a checklist:
 
 ```
-1. Identify candidate note (vault audit grep, or someone reported breakage)
-2. Open file. Run SKILL.md §10 Stage 1 grep 4-pack
-3. Run ref/cjk-language-extra-checks.md §3 grep if CJK
-4. List the breakage lines
-5. For each: identify which SKILL.md §6 pattern (1-6) it is
-6. Apply matching SKILL.md §6 fix recipe (A-D)
-7. Update `reviewed:` frontmatter to today's date (optional)
-8. Re-run grep to confirm
-9. Open Reading View, scan for any visually-broken bold that grep missed
-10. Save
+1. Identify candidate note (vault audit, or someone reported breakage)
+2. Run scripts/audit-vault.sh on the file
+3. For each hit: identify which §6 pattern (1-6) it is from the characters the message names
+4. Apply the matching fix recipe (A-D, ref/emphasis-breakage-deep-dive.md §5)
+5. Update `reviewed:` frontmatter to today's date (optional)
+6. Re-run to confirm zero hits
+7. Check any `==highlight==` by eye (the script covers ** and __ only)
 ```
 
 Keep this checklist in your weekly maintenance routine if your vault is CJK-heavy. Once-a-quarter audit + on-touch fixes balance thoroughness with effort.

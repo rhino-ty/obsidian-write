@@ -122,7 +122,7 @@ Most JS interviews ask "explain prototypes" mechanically. If you've internalized
 
 The `> Sample answer skeleton` block at the end is a small opinionated pattern — using a blockquote inside a section to embed a structured answer template. Useful for notes that will be retrieved during interview prep.
 
-Stage 1 self-check on this file: zero hits. Pass.
+Self-check (`scripts/audit-vault.sh`) on the note: zero hits. Pass.
 
 ---
 

@@ -50,8 +50,8 @@ In Korean / Japanese / Chinese this happens **constantly**, because particles, p
 
 This skill:
 - Captures the master rule in one line + 6 breakage patterns + universal fix
-- Ships a CJK-specific extra procedure (`ref/cjk-language-extra-checks.md`)
-- Includes a post-write grep 4-pack that catches the high-confidence breakages
+- Explains per language why CJK breaks (`ref/cjk-language-extra-checks.md`)
+- Ships a post-write check that applies the CommonMark flanking rule itself, so it flags real breakage and not the safe rewrites
 
 ## Core feature list
 
@@ -67,7 +67,7 @@ This skill:
 
 ```
 obsidian-write/
-├── SKILL.md                              # 11-section convention SSoT + self-check
+├── SKILL.md                              # convention SSoT + self-check
 ├── README.md                             # this file
 ├── LICENSE                               # MIT
 ├── ref/
@@ -208,7 +208,7 @@ Obsidian itself is minimal — most of this skill's value materializes once you'
 
 ## Model recommendation
 
-This skill is mostly *rule application + grep*, so it's tolerant of lighter models. But it includes judgment calls (when does a Stage 2 hit count as a real break? which axis does a tag fall under?) that benefit from stronger reasoning when the note is complex.
+This skill is mostly *rule application + grep*, so it's tolerant of lighter models. But it includes judgment calls (which fix reads naturally, which axis a tag falls under) that benefit from stronger reasoning when the note is complex.
 
 - ✅ Strong: the most capable model you have, e.g. Claude Opus — for complex notes, ambiguous tag axis decisions, CJK + Latin mixed segments
 - ✅ Acceptable: a small, fast model, e.g. Claude Haiku — for simple notes and pure mechanical self-check
