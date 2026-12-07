@@ -17,7 +17,7 @@ description: >
   dataviewjs widgets, the review-note workflow itself, or blog conversion.
 metadata:
   author: rhino-ty
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 
 # obsidian-write — Obsidian Vault Writing Convention SSoT

@@ -4,6 +4,26 @@ All notable changes to obsidian-write are documented here. Format roughly follow
 
 ## [Unreleased]
 
+## [0.4.0] — 2026-12-07
+
+### Changed
+
+- **Self-check applies the CommonMark flanking rule instead of regexes.** New `scripts/emphasis-check.pl` judges each `**` / `__` / `***` run as an opener or closer under CommonMark 0.31.2 §6.2. The old Stage 1/2 greps and CJK checks A–E could not tell the two apart, so they flagged the recommended fixes (`"**용어**"`, `**용어**(gloss)`) and missed breaks next to `·`, `。` or a backtick. On 733 lines from this repo plus edge cases, the old checks disagreed with pandoc's CommonMark reader 48 times (41 false hits, 7 misses); the new one 0 times.
+- `scripts/audit-vault.sh` takes files as well as folders (one note right after writing), adds the `---` placement check and an opt-in `--korean-italic`, and drops `-v` / `--cjk-only`. Hits are tagged `[open]` `[close]` `[unpaired]` `[h1]` `[numbered]` `[hr]` `[italic]`.
+- `SKILL.md` cut from 40 KB to about 17 KB. §10 is one command and a table of hit tags. The three §6 Optional policies moved to `ref/optional-policies.md`; §6 keeps each activation line, so vault `CLAUDE.md` files that cite "obsidian-write §6 Optional" still resolve. Removed: body trigger table, Quick Map, language-policy essay, license and related-skills sections, the §11–12 contents lists.
+- `SKILL.md` says when Recommended and Optional items apply (icon plugin in `.obsidian/community-plugins.json`, the vault's `CLAUDE.md`, neighbouring notes) instead of leaving tags, ADR and PARA to be applied everywhere.
+- Description: bare "self-check" and "em dash" triggers replaced, since they fired on code repos with their own em dash rule.
+- `ref/cjk-language-extra-checks.md` keeps the per-language explanation and fixes; the grep procedure is gone (sections renumbered 1–6).
+
+### Fixed
+
+- `SKILL.md` §6 master rule listed "Han / Latin / digit" as letters; Hangul and Kana are letters too.
+- `ref/emphasis-breakage-deep-dive.md` — the flanking table said an opening `**` followed by whitespace opens; `_foo_bar_` is not "never emphasis"; the parser table no longer names an undocumented Reading View parser.
+- `ref/cjk-language-extra-checks.md` — ``**`useState` hook**을`` was marked broken (it renders) and a "still broken" line was marked ✅.
+- `ref/obsidian-syntax-reference.md` — `==강조 텍스트==이다` was shown as broken although the rule says it is safe.
+- `ref/agent-context-files.md` — Codex reads `AGENTS.md`, not `.codex.md`; Claude Code reads `CLAUDE.md` and reaches `AGENTS.md` only through an `@AGENTS.md` import.
+- `examples/example-fix-before-after.md` — shows the script's real output (the hand-written one missed three list-item breaks and called the table rows false positives).
+
 ## [0.3.0] — 2026-12-07
 
 ### Added
