@@ -102,7 +102,7 @@ for f in ${files[@]+"${files[@]}"}; do
       if (/^\s*(?:>\s*)*(?:```|~~~)/) { $code = !$code; next }
       next if $code;
       ($l = $_) =~ s/`[^`]*`//g; $l =~ s/\*\*[^*]+\*\*//g;
-      print "$ARGV:$.: [italic] $_\n" if $l =~ /(?<!\*)\*[^\s*][^*]*(?<=\S)\*(?!\*)/ && /\p{Hangul}/;
+      print "$ARGV:$.: [italic] $_\n" if $l =~ /(?<!\*)\*[^\s*][^*]*(?<=\S)\*(?!\*)/ && $l =~ /\p{Hangul}/;
     ' "$f")
     report "Korean italic" "$out"; n_ital=$((n_ital + count)); file_hits=$((file_hits + count))
   fi
