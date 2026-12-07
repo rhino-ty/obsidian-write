@@ -84,8 +84,18 @@ print_hit() {
 # perl_grep_n PATTERN FILE -> prints "<line>:<content>" for each matching line.
 # -CSDA decodes the file, stdout and @ARGV (the pattern) as UTF-8, so \p{Hangul}
 # and literal CJK characters match whole characters on every platform.
+# Like the h1 check below, fenced code blocks are skipped (fences inside a
+# blockquote or callout included), and inline code spans are blanked before
+# matching: `**` renders as emphasis in neither, so a hit there is never breakage.
+# Blanking keeps the original line in the output and the character offsets intact.
 perl_grep_n() {
-  perl -CSDA -ne 'BEGIN { $re = shift @ARGV } print "$.:$_" if /$re/' "$1" "$2"
+  perl -CSDA -ne '
+    BEGIN { $re = shift @ARGV }
+    if (m{^\s*(?:>\s*)*```}) { $code = !$code; next }
+    next if $code;
+    (my $l = $_) =~ s/`[^`]*`/" " x length($&)/ge;
+    print "$.:$_" if $l =~ /$re/;
+  ' "$1" "$2"
 }
 
 # ---- audit one file ----
