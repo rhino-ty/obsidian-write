@@ -7,6 +7,8 @@ All notable changes to obsidian-write are documented here. Format roughly follow
 ## [0.3.0] — 2026-12-07
 
 ### Added
+
+- `.claude-plugin/plugin.json`, so the skill installs as a Claude Code plugin from the `rhino-ty/skills` marketplace.
 - `ref/para-classification.md` — **Overview as a generated index.** An overview that lists its folder's notes with one-line summaries doubles as the vault's index (the `index.md` role in the LLM-wiki pattern). Documents the marker-block convention (generated inside, free prose outside), the rule that summaries come only from text already in the note, blank lines around the markers so a manual Linter pass leaves the block alone, and three traps found in a real vault: repeated folder names produce repeated overview names and ambiguous bare links, filenames with leading or trailing whitespace resolve differently across tools, and a format audit can pass while broken links, orphan notes, empty overviews and duplicate names are all wrong
 - `ref/para-classification.md` — the repeated-overview-name trap now records the rule that was actually applied (prefix the colliding files with the nearest distinguishing ancestor folder name) and how to rename safely (rewrite inbound links in the same step, verify the broken-link list is unchanged and no bare link stays ambiguous before writing)
 - `SKILL.md` §2 — the "only when there is something to say" rule now says a generated list of the folder's notes counts, with a pointer to the new section

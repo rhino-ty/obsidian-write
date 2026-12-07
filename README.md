@@ -111,6 +111,13 @@ npx skills add rhino-ty/obsidian-write -g   # all projects (~/.claude/skills)
 npx skills add rhino-ty/obsidian-write      # this project only (.claude/skills)
 ```
 
+Or as a Claude Code plugin, from the [rhino-ty/skills](https://github.com/rhino-ty/skills) marketplace:
+
+```
+/plugin marketplace add rhino-ty/skills
+/plugin install obsidian-write@rhino-ty
+```
+
 > **Delegation needs the project install.** Other writing skills detect this one through the vault signal `.claude/skills/obsidian-write/SKILL.md`, which only exists when you run the second command from the vault root. With `-g` alone, the conventions still apply when this skill triggers, but host skills use their own built-in rules instead of deferring here.
 
 [vercel-labs/skills](https://github.com/vercel-labs/skills) CLI pulls the SKILL.md from this GitHub repo and installs it into Claude Code, Cursor, Codex, and other supported agents. Other options:
