@@ -80,7 +80,7 @@ If unsure: **run it anyway**. The extra check is fast (just grep) and false-posi
 
 ## 3. Extra grep procedure
 
-These checks use Unicode property classes to catch all CJK scripts. Requires `grep -P` (Perl-compatible) with Unicode support.
+These checks use Unicode property classes to catch all CJK scripts. Requires `grep -P` (Perl-compatible) with Unicode support. The stock macOS grep (BSD) has no `-P`; there, run `scripts/audit-vault.sh`, which runs checks A, B and D through perl.
 
 ### Check A — CJK closing-side break (extends Stage 1)
 

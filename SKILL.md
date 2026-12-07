@@ -453,6 +453,8 @@ Run immediately after Write / Edit, **before** reporting completion to the user.
 
 Stage 1 is a narrow grep that catches real breakage. Stage 2 is a wider grep for borderline cases that need human judgment.
 
+> **macOS**: checks (1), (2) and Stage 2 use `grep -P`, which the stock BSD grep does not have (`grep: invalid option -- P`). Run `scripts/audit-vault.sh` instead, which runs the same patterns through perl with stock macOS tools, or install GNU grep.
+
 #### Stage 1 — High-confidence breakage patterns
 
 ```bash
